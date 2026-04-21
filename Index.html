@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brand Architect — Caleb Ralston Method</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #181818;
+    --border: #2a2a2a;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f0;
+    --muted: #666;
+    --muted2: #444;
+    --success: #47ffb0;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 40px 48px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .logo-block h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(36px, 5vw, 56px);
+    letter-spacing: 3px;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .logo-block h1 span {
+    color: var(--accent);
+  }
+
+  .logo-block p {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .progress-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .step-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted2);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .dot.active { background: var(--accent); transform: scale(1.3); }
+  .dot.done { background: var(--success); }
+
+  .step-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* MAIN */
+  main {
+    position: relative;
+    z-index: 10;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* STEP CARD */
+  .step-card {
+    display: none;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .step-card.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* STEP HEADER */
+  .step-header {
+    margin-bottom: 36px;
+  }
+
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
+
+  .step-badge .badge-num {
+    background: var(--accent);
+    color: var(--bg);
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .step-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(32px, 5vw, 52px);
+    letter-spacing: 2px;
+    line-height: 1.05;
+    margin-bottom: 12px;
+  }
+
+  .step-title .highlight { color: var(--accent); }
+
+  .step-desc {
+    font-size: 15px;
+    color: #999;
+    line-height: 1.7;
+    max-width: 600px;
+  }
+
+  /* INSIGHT BOX */
+  .insight-box {
+    background: linear-gradient(135deg, #1a1a0a 0%, #141414 100%);
+    border: 1px solid #2e2e00;
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 28px;
+    font-size: 13px;
+    color: #c8c890;
+    line-height: 1.65;
+  }
+
+  .insight-box strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* FORM ELEMENTS */
+  .field-group {
+    margin-bottom: 24px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  label .required {
+    color: var(--accent2);
+    margin-left: 4px;
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 14px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: vertical;
+  }
+
+  textarea { min-height: 100px; }
+
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232,255,71,0.08);
+  }
+
+  textarea::placeholder, input::placeholder {
+    color: var(--muted2);
+    font-style: italic;
+  }
+
+  /* TWO COLUMNS */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .two-col { grid-template-columns: 1fr; }
+    header { padding: 24px 20px 0; }
+    main { padding: 32px 16px 80px; }
+  }
+
+  /* VERSUS SPLIT */
+  .versus-split {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: start;
+    margin-bottom: 24px;
+  }
+
+  .versus-divider {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 40px;
+    color: var(--muted2);
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 600;
+    gap: 8px;
+  }
+
+  .versus-divider::before, .versus-divider::after {
+    content: '';
+    width: 1px;
+    height: 40px;
+    background: var(--border);
+  }
+
+  .col-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-weight: 600;
+    display: inline-block;
+  }
+
+  .col-red .col-label { background: rgba(255,60,60,0.1); color: #ff6060; border: 1px solid rgba(255,60,60,0.2); }
+  .col-green .col-label { background: rgba(71,255,176,0.1); color: var(--success); border: 1px solid rgba(71,255,176,0.2); }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+    align-items: center;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: var(--radius);
+    padding: 14px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary:hover {
+    background: #d4eb3a;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(232,255,71,0.2);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+
+  .btn-ai {
+    background: linear-gradient(135deg, #1a1230, #0d0d1a);
+    color: #a78bfa;
+    border: 1px solid #3d2b6b;
+    border-radius: var(--radius);
+    padding: 14px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-ai:hover {
+    border-color: #7c3aed;
+    box-shadow: 0 0 20px rgba(124,58,237,0.2);
+  }
+
+  .btn-ai:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* AI RESPONSE */
+  .ai-response {
+    background: linear-gradient(135deg, #0d0d1a 0%, #110d1a 100%);
+    border: 1px solid #2d1f5e;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 20px;
+    display: none;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .ai-response.visible { display: block; }
+
+  .ai-response-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .ai-avatar {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+
+  .ai-name {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #a78bfa;
+    font-weight: 600;
+  }
+
+  .ai-response-body {
+    font-size: 14px;
+    color: #c4b5fd;
+    line-height: 1.75;
+  }
+
+  .ai-response-body p { margin-bottom: 10px; }
+  .ai-response-body p:last-child { margin-bottom: 0; }
+  .ai-response-body strong { color: #e9d5ff; }
+
+  .ai-loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #a78bfa;
+    font-size: 13px;
+  }
+
+  .ai-loading .dots span {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: #a78bfa;
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .ai-loading .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .ai-loading .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%,80%,100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* BRAND STATEMENT PREVIEW */
+  .statement-preview {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-top: 20px;
+    min-height: 80px;
+  }
+
+  .statement-preview .label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .statement-text {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text);
+    font-weight: 300;
+  }
+
+  .statement-text .fill {
+    color: var(--accent);
+    font-weight: 500;
+    border-bottom: 1px dashed var(--accent);
+    padding-bottom: 1px;
+  }
+
+  /* SUMMARY CARD */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  @media (max-width: 600px) {
+    .summary-grid { grid-template-columns: 1fr; }
+    .versus-split { grid-template-columns: 1fr; }
+    .versus-divider { display: none; }
+  }
+
+  .summary-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .summary-item-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .summary-item-value {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* PLATFORM TAGS */
+  .platform-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .platform-tag {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+  }
+
+  .platform-tag:hover { border-color: var(--muted); color: var(--text); }
+  .platform-tag.selected {
+    background: rgba(232,255,71,0.07);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 32px 0;
+  }
+
+  /* FINAL RESULT */
+  .result-hero {
+    text-align: center;
+    padding: 48px 0 32px;
+  }
+
+  .result-hero .big-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 80px);
+    letter-spacing: 4px;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+
+  .result-hero .big-label .accent { color: var(--accent); }
+
+  .result-brand-statement {
+    background: linear-gradient(135deg, var(--surface), var(--surface2));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin: 0 auto 32px;
+    max-width: 680px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-brand-statement::before {
+    content: '"';
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 200px;
+    color: var(--accent);
+    opacity: 0.04;
+    position: absolute;
+    top: -40px;
+    left: 10px;
+    line-height: 1;
+  }
+
+  .result-brand-statement .statement-final {
+    font-size: 18px;
+    line-height: 1.75;
+    color: var(--text);
+    position: relative;
+    z-index: 1;
+    font-weight: 300;
+  }
+
+  .result-brand-statement .statement-final strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ACTION ITEMS */
+  .action-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .action-list li {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: #ccc;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.5;
+  }
+
+  .action-list li .num {
+    background: var(--accent);
+    color: var(--bg);
+    min-width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* COPY BUTTON */
+  .copy-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-block">
+    <h1>BRAND <span>ARCHITECT</span></h1>
+    <p>Método Caleb Ralston · Construye tu marca personal</p>
+  </div>
+  <div class="progress-header">
+    <div class="step-dots" id="stepDots"></div>
+    <span class="step-label" id="stepLabel">Paso 1 de 7</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- STEP 1: Brand Journey Framework -->
+  <div class="step-card active" id="step-1">
+    <div class="step-header">
+      <div class="step-badge"><span class="badge-num">1</span> Brand Journey Framework</div>
+      <h2 class="step-title">¿A DÓNDE QUIERES<br><span class="highlight">LLEGAR?</span></h2>
+      <p class="step-desc">Caleb siempre empieza desde el final. Define tu destino y trabaja hacia atrás. Sin claridad en el destino, cualquier camino te llevará… a algún lado.</p>
+    </div>
+
+    <div class="insight-box">
+      <strong>El principio de Alicia en el País de las Maravillas:</strong> si no sabes a dónde vas, cualquier camino te llevará allí. El 99.9% de las personas construyendo su marca online no tienen un resultado deseado claro.
+    </div>
+
+    <div class="field-group">
+      <label>¿Cuál es tu resultado deseado en 3-5 años? <span class="required">*</span></label>
+      <textarea id="q1_outcome" placeholder="Ej: Ser el consultor de referencia en marketing digital para startups latinoamericanas, cobrando $5K+ por proyecto…"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>¿Para qué tienes que ser CONOCIDO para que eso suceda? <span class="required">*</span></label>
+      <textarea id="q1_known" placeholder="Ej: Estrategia de contenido que convierte, metodologías probadas en mercados hispanos, resultados documentados…"></textarea>
+    </div>
+
+    <div class="two-col">
+      <div class="field-group">
+        <label>¿Qué tienes que HACER para ser conocido por eso?</label>
+        <textarea id="q1_do" placeholder="Ej: Crear contenido educativo semanal, documentar casos de estudio, hablar en eventos…" style="min-height:80px"></textarea>
+      </div>
+      <div class="field-group">
+        <label>¿Qué tienes que APRENDER para poder hacerlo?</label>
+        <textarea id="q1_learn" placeholder="Ej: Producción de video, copywriting, sistemas de distribución de contenido…" style="min-height:80px"></textarea>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="goToStep(2)">Continuar →</button>
+      <button class="btn-ai" onclick="getAIFeedback(1)">✦ Analizar con IA</button>
+    </div>
+
+    <div class="ai-response" id="ai-1"></div>
+  </div>
+
+  <!-- STEP 2: Credibility + Interest Bank -->
+  <div class="step-card" id="step-2">
+    <div class="step-header">
+      <div class="step-badge"><span class="badge-num">2</span> Credibility & Interest Bank</div>
+      <h2 class="step-title">TUS ACTIVOS<br><span class="highlight">ÚNICOS</span></h2>
+      <p class="step-desc">Tienes credibilidad acumulada que no estás usando. También tienes intereses que hacen tu marca irrepetible. Estos son tus depósitos en el banco de la marca.</p>
+    </div>
+
+    <div class="insight-box">
+      <strong>Caleb lo dice claro:</strong> "Tu historia es el arma secreta de tu marca. Nadie más tiene la misma historia de origen que tú." Las historias resuenan infinitamente más que atributos como 'trabajador' o 'innovador'.
+    </div>
+
+    <div class="field-group">
+      <label>Banco de Credibilidad — ¿Qué experiencias, logros o resultados tienes que prueban que sabes lo que dices? <span class="required">*</span></label>
+      <textarea id="q2_cred" placeholder="Ej: 8 años como director de marketing en empresa Fortune 500, lancé 3 productos que generaron $2M+ en ventas, fui jefe de equipo de 15 personas…"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>Banco de Interés — ¿Qué momentos pivote, fracasos superados o experiencias únicas forman tu historia?</label>
+      <textarea id="q2_interest" placeholder="Ej: Me despidieron en 2019 y decidí emprender, viví 2 años en Japón que cambió mi forma de pensar sobre sistemas, fallé en mi primer negocio y aprendí X…"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>¿Qué perspectiva tienes sobre tu industria que viene DIRECTAMENTE de tu historia personal?</label>
+      <input type="text" id="q2_perspective" placeholder="Ej: Creo que el marketing de contenidos sin estrategia de confianza es dinero perdido, porque yo lo viví…">
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(1)">← Atrás</button>
+      <button class="btn-primary" onclick="goToStep(3)">Continuar →</button>
+      <button class="btn-ai" onclick="getAIFeedback(2)">✦ Analizar con IA</button>
+    </div>
+
+    <div class="ai-response" id="ai-2"></div>
+  </div>
+
+  <!-- STEP 3: Brand Prison Test + Differentiation -->
+  <div class="step-card" id="step-3">
+    <div class="step-header">
+      <div class="step-badge"><span class="badge-num">3</span> Brand Prison Test · Differentiation</div>
+      <h2 class="step-title">¿QUÉ TE HACE<br><span class="highlight">DIFERENTE?</span></h2>
+      <p class="step-desc">Caleb usa el ejercicio de dos columnas: lo que tu industria repite vs. lo que tú crees de verdad. Ahí está tu posicionamiento. El contrario tiene ventaja.</p>
+    </div>
+
+    <div class="insight-box">
+      <strong>Brand Prison Test:</strong> ¿Estás tan encerrado en un nicho que no puedes crecer? ¿O tan amplio que no significas nada? La diferenciación real incomoda porque implica decir NO a audiencias y colaboraciones equivocadas.
+    </div>
+
+    <div class="field-group">
+      <label>¿En qué industria o nicho operas?</label>
+      <input type="text" id="q3_niche" placeholder="Ej: Coaching de negocios para mujeres emprendedoras, Fotografía comercial, Marketing digital B2B…">
+    </div>
+
+    <div class="versus-split">
+      <div class="col-red">
+        <div class="col-label">❌ Lo que todos dicen</div>
+        <textarea id="q3_industry_says" placeholder="Ej: 'Publica todos los días', 'El contenido viral es la clave', 'Necesitas estar en todas las plataformas'…" style="min-height: 120px;"></textarea>
+      </div>
+      <div class="versus-divider">VS</div>
+      <div class="col-green">
+        <div class="col-label">✓ Lo que TÚ crees</div>
+        <textarea id="q3_you_believe" placeholder="Ej: 'La consistencia vale más que la frecuencia', 'La confianza supera la viralidad', 'Domina una plataforma antes de expandirte'…" style="min-height: 120px;"></textarea>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>¿Con qué tipo de personas, marcas o colaboraciones NO quieres ser asociado? (Crucial según Caleb)</label>
+      <textarea id="q3_not_associated" placeholder="Ej: Coaches que venden resultados exagerados, marcas de dudosa reputación, personas que priorizan el dinero rápido sobre la ética…"></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(2)">← Atrás</button>
+      <button class="btn-primary" onclick="goToStep(4)">Continuar →</button>
+      <button class="btn-ai" onclick="getAIFeedback(3)">✦ Analizar con IA</button>
+    </div>
+
+    <div class="ai-response" id="ai-3"></div>
+  </div>
+
+  <!-- STEP 4: Desired Associations + Brand Statement -->
+  <div class="step-card" id="step-4">
+    <div class="step-header">
+      <div class="step-badge"><span class="badge-num">4</span> Desired Associations · Brand Statement</div>
+      <h2 class="step-title">¿QUÉ QUIERES QUE<br><span class="highlight">PIENSEN DE TI?</span></h2>
+      <p class="step-desc">Las asociaciones son la esencia de la marca. Define con precisión qué palabras y emociones quieres que vengan a la mente cuando alguien escuche tu nombre.</p>
+    </div>
+
+    <div class="insight-box">
+      <strong>Caleb dice:</strong> "Todo lo que creas debe reforzar esas asociaciones. Esta es donde empieza la intencionalidad en el branding." Las asociaciones se construyen por repetición, no por declaración.
+    </div>
+
+    <div class="field-group">
+      <label>¿Qué 3-5 palabras quieres que la gente asocie contigo? <span class="required">*</span></label>
+      <input type="text" id="q4_associations" placeholder="Ej: Confiable, estratégico, directo, empático, experimentado…">
+    </div>
+
+    <div class="field-group">
+      <label>¿A quién sirves exactamente? (sé específico) <span class="required">*</span></label>
+      <input type="text" id="q4_audience" placeholder="Ej: Emprendedores latinoamericanos entre 28-45 años que ya tienen un negocio pero no saben cómo escalar su presencia online…">
+    </div>
+
+    <div class="field-group">
+      <label>¿Qué resultado CONCRETO produces en esa persona? <span class="required">*</span></label>
+      <input type="text" id="q4_result" placeholder="Ej: Consiguen su primer cliente premium sin gastar en publicidad, en 90 días…">
+    </div>
+
+    <div class="field-group">
+      <label>¿Cuál es tu método o enfoque único?</label>
+      <input type="text" id="q4_method" placeholder="Ej: Un sistema de contenido de confianza basado en storytelling y posicionamiento contrario…">
+    </div>
+
+    <div class="statement-preview">
+      <div class="label">▸ Tu Brand Statement se construye así:</div>
+      <div class="statement-text" id="statementPreview">
+        Completa los campos de arriba para ver tu declaración de marca...
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(3)">← Atrás</button>
+      <button class="btn-primary" onclick="goToStep(5)">Continuar →</button>
+      <button class="btn-ai" onclick="getAIFeedback(4)">✦ Refinar con IA</button>
+    </div>
+
+    <div class="ai-response" id="ai-4"></div>
+  </div>
+
+  <!-- STEP 5: Platform + Waterfall Method -->
+  <div class="step-card" id="step-5">
+    <div class="step-header">
+      <div class="step-badge"><span class="badge-num">5</span> Platform · Waterfall Method</div>
+      <h2 class="step-title">ELIGE TU<br><span class="highlight">PLATAFORMA</span></h2>
+      <p class="step-desc">Domina una plataforma antes de expandirte. El Waterfall Method de Caleb convierte un solo contenido largo en docenas de activos estratégicos.</p>
+    </div>
+
+    <div class="insight-box">
+      <strong>Regla de oro:</strong> Mejor ser el referente en una plataforma que ser invisible en cinco. La plataforma correcta es donde vive tu audiencia Y donde puedes crear de forma sostenible.
+    </div>
+
+    <div class="field-group">
+      <label>¿Cuál será tu plataforma principal? (elige 1)</label>
+      <div class="platform-grid" id="platformGrid">
+        <div class="platform-tag" onclick="selectPlatform(this, 'YouTube')">📺 YouTube</div>
+        <div class="platform-tag" onclick="selectPlatform(this, 'LinkedIn')">💼 LinkedIn</div>
+        <div class="platform-tag" onclick="selectPlatform(this, 'Instagram')">📸 Instagram</div>
+        <div class="platform-tag" onclick="selectPlatform(this, 'TikTok')">🎵 TikTok</div>
+        <div class="platform-tag" onclick="selectPlatform(this, 'Podcast')">🎙️ Podcast</div>
+        <div class="platform-tag" onclick="selectPlatform(this, 'Newsletter/Blog')">✉️ Newsletter</div>
+        <div class="platform-tag" onclick="selectPlatform(this, 'X/Twitter')">🐦 X/Twitter</div>
+      </div>
+      <input type="hidden" id="q5_platform" value="">
+    </div>
+
+    <div class="field-group">
+      <label>¿Con qué formato de contenido te sientes más cómodo creando? <span class="required">*</span></label>
+      <div class="platform-grid">
+        <div class="platform-tag" onclick="selectFormat(this, 'Video largo (10-30 min)')">🎬 Video largo</div>
+        <div class="platform-tag" onclick="selectFormat(this, 'Video corto (Reels/Shorts)')">⚡ Video corto</div>
+        <div class="platform-tag" onclick="selectFormat(this, 'Texto/Posts escritos')">✍️ Texto</div>
+        <div class="platform-tag" onclick="selectFormat(this, 'Audio/Podcast')">🎙 Audio</div>
+        <div class="platform-tag" onclick="selectFormat(this, 'Carruseles/Diseño')">🎨 Visual</div>
+      </div>
+      <input type="hidden" id="q5_format" value="">
+    </div>
+
+    <div class="field-group">
+      <label>¿Cuánto tiempo puedes dedicar a crear contenido por semana? (sé honesto)</label>
+      <div class="platform-grid">
+        <div class="platform-tag" onclick="selectTime(this, '1-2 horas')">⏱ 1-2 hrs</div>
+        <div class="platform-tag" onclick="selectTime(this, '3-5 horas')">⏱ 3-5 hrs</div>
+        <div class="platform-tag" onclick="selectTime(this, '5-10 horas')">⏱ 5-10 hrs</div>
+        <div class="platform-tag" onclick="selectTime(this, '+10 horas')">⏱ +10 hrs</div>
+      </div>
+      <input type="hidden" id="q5_time" value="">
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(4)">← Atrás</button>
+      <button class="btn-primary" onclick="goToStep(6)">Continuar →</button>
+      <button class="btn-ai" onclick="getAIFeedback(5)">✦ Recibir estrategia IA</button>
+    </div>
+
+    <div class="ai-response" id="ai-5"></div>
+  </div>
+
+  <!-- STEP 6: 4C's + First 3 Videos -->
+  <div class="step-card" id="step-6">
+    <div class="step-header">
+      <div class="step-badge"><span class="badge-num">6</span> 4C's Framework · Tus primeros 3 contenidos</div>
+      <h2 class="step-title">TU PLAN DE<br><span class="highlight">LANZAMIENTO</span></h2>
+      <p class="step-desc">Caleb da una guía específica para los primeros 3 contenidos. Cada uno tiene un propósito distinto. Aquí los construyes con tu información real.</p>
+    </div>
+
+    <div class="insight-box">
+      <strong>Las 4 C's de Caleb:</strong> <strong>Credibilidad</strong> (¿por qué escucharme?), <strong>Conexión</strong> (¿qué tenemos en común?), <strong>Contenido</strong> (el valor real) y <strong>Call to Action</strong> (qué hacer ahora). Todo intro debe tenerlas.
+    </div>
+
+    <div class="field-group">
+      <label>📹 Contenido #1 — Tu historia de origen (humaniza antes de enseñar)</label>
+      <textarea id="q6_v1" placeholder="¿Cuál es la historia honesta de por qué estás en esto? El fracaso, el momento de quiebre, la transformación. Ej: 'En 2020 perdí mi trabajo de 8 años y descubrí que podía ganar más siendo yo mismo en internet…'" style="min-height:90px"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>📹 Contenido #2 — Tu perspectiva contraria (diferénciate desde el primer día)</label>
+      <textarea id="q6_v2" placeholder="¿Qué crees que está mal en tu industria y por qué? Esto es lo que ya definiste en el paso 3. Ej: 'Por qué publicar todos los días está destruyendo tu marca personal…'" style="min-height:90px"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label>📹 Contenido #3 — Valor puro (resuelve el problema más doloroso)</label>
+      <textarea id="q6_v3" placeholder="¿Cuál es el problema #1 de tu audiencia que puedes resolver en un solo contenido? Dale la solución completa sin retener nada. Ej: 'El sistema exacto que uso para conseguir clientes sin publicidad…'" style="min-height:90px"></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goToStep(5)">← Atrás</button>
+      <button class="btn-primary" onclick="goToStep(7)">Ver mi Marca Final →</button>
+      <button class="btn-ai" onclick="getAIFeedback(6)">✦ Mejorar ideas con IA</button>
+    </div>
+
+    <div class="ai-response" id="ai-6"></div>
+  </div>
+
+  <!-- STEP 7: FINAL SUMMARY -->
+  <div class="step-card" id="step-7">
+    <div class="result-hero">
+      <div class="big-label">TU <span class="accent">MARCA</span><br>ESTÁ LISTA</div>
+      <p style="color: var(--muted); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 40px;">Framework Caleb Ralston · Documento de Marca Personal</p>
+    </div>
+
+    <div class="result-brand-statement">
+      <div style="font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:16px;">▸ Tu Brand Statement</div>
+      <div class="statement-final" id="finalStatement">—</div>
+      <button class="copy-btn" onclick="copyStatement()">⎘ Copiar declaración</button>
+    </div>
+
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <div class="divider"></div>
+
+    <h3 style="font-family:'Bebas Neue',sans-serif; font-size:28px; letter-spacing:2px; margin-bottom:20px; color:var(--text);">
+      TUS PRIMEROS <span style="color:var(--accent)">7 PASOS</span>
+    </h3>
+
+    <ul class="action-list" id="actionList"></ul>
+
+    <div class="btn-row" style="margin-top:32px; justify-content:center;">
+      <button class="btn-primary" onclick="restartApp()">↺ Empezar de nuevo</button>
+      <button class="btn-ai" onclick="getFinalAIAdvice()">✦ Consejo personalizado IA</button>
+    </div>
+
+    <div class="ai-response" id="ai-final"></div>
+  </div>
+
+</main>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 7;
+  let selectedPlatform = '';
+  let selectedFormat = '';
+  let selectedTime = '';
+
+  // INIT DOTS
+  function initDots() {
+    const container = document.getElementById('stepDots');
+    container.innerHTML = '';
+    for (let i = 1; i <= totalSteps; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (i === 1 ? ' active' : '');
+      dot.onclick = () => { if (i < currentStep) goToStep(i); };
+      container.appendChild(dot);
+    }
+  }
+
+  function updateDots() {
+    const dots = document.querySelectorAll('.dot');
+    dots.forEach((dot, i) => {
+      dot.className = 'dot';
+      if (i + 1 === currentStep) dot.classList.add('active');
+      else if (i + 1 < currentStep) dot.classList.add('done');
+    });
+    document.getElementById('stepLabel').textContent = `Paso ${currentStep} de ${totalSteps}`;
+  }
+
+  function goToStep(n) {
+    document.getElementById(`step-${currentStep}`).classList.remove('active');
+    currentStep = n;
+    document.getElementById(`step-${currentStep}`).classList.add('active');
+    updateDots();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (n === 7) buildSummary();
+  }
+
+  // LIVE BRAND STATEMENT
+  function updateStatement() {
+    const audience = document.getElementById('q4_audience')?.value.trim();
+    const result = document.getElementById('q4_result')?.value.trim();
+    const method = document.getElementById('q4_method')?.value.trim();
+
+    let html = 'Ayudo a ';
+    html += audience ? `<span class="fill">${audience}</span>` : '<span style="color:var(--muted2)">tu audiencia específica</span>';
+    html += ' a lograr ';
+    html += result ? `<span class="fill">${result}</span>` : '<span style="color:var(--muted2)">tu resultado concreto</span>';
+    if (method) html += ` mediante <span class="fill">${method}</span>`;
+    html += '.';
+
+    const el = document.getElementById('statementPreview');
+    if (el) el.innerHTML = html;
+  }
+
+  ['q4_audience','q4_result','q4_method'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', updateStatement);
+  });
+
+  // PLATFORM SELECTION
+  function selectPlatform(el, val) {
+    document.querySelectorAll('#platformGrid .platform-tag').forEach(t => t.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedPlatform = val;
+    document.getElementById('q5_platform').value = val;
+  }
+
+  function selectFormat(el, val) {
+    el.closest('.platform-grid').querySelectorAll('.platform-tag').forEach(t => t.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedFormat = val;
+    document.getElementById('q5_format').value = val;
+  }
+
+  function selectTime(el, val) {
+    el.closest('.platform-grid').querySelectorAll('.platform-tag').forEach(t => t.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedTime = val;
+    document.getElementById('q5_time').value = val;
+  }
+
+  // GATHER ALL DATA
+  function getAllData() {
+    return {
+      outcome: document.getElementById('q1_outcome')?.value || '',
+      known: document.getElementById('q1_known')?.value || '',
+      do: document.getElementById('q1_do')?.value || '',
+      learn: document.getElementById('q1_learn')?.value || '',
+      credibility: document.getElementById('q2_cred')?.value || '',
+      interest: document.getElementById('q2_interest')?.value || '',
+      perspective: document.getElementById('q2_perspective')?.value || '',
+      niche: document.getElementById('q3_niche')?.value || '',
+      industry_says: document.getElementById('q3_industry_says')?.value || '',
+      you_believe: document.getElementById('q3_you_believe')?.value || '',
+      not_associated: document.getElementById('q3_not_associated')?.value || '',
+      associations: document.getElementById('q4_associations')?.value || '',
+      audience: document.getElementById('q4_audience')?.value || '',
+      result: document.getElementById('q4_result')?.value || '',
+      method: document.getElementById('q4_method')?.value || '',
+      platform: selectedPlatform,
+      format: selectedFormat,
+      time: selectedTime,
+      v1: document.getElementById('q6_v1')?.value || '',
+      v2: document.getElementById('q6_v2')?.value || '',
+      v3: document.getElementById('q6_v3')?.value || '',
+    };
+  }
+
+  // AI FEEDBACK
+  async function getAIFeedback(stepNum) {
+    const d = getAllData();
+    const btn = event.target;
+    const responseBox = document.getElementById(`ai-${stepNum}`);
+
+    const prompts = {
+      1: `Eres un estratega de marca personal con el enfoque de Caleb Ralston (ex-GaryVee, ex-Hormozi). Analiza el Brand Journey Framework del usuario:\n\nResultado deseado: ${d.outcome}\nConocido por: ${d.known}\nAcciones: ${d.do}\nAprendizaje necesario: ${d.learn}\n\nDa feedback específico y accionable en español. Sé directo y útil, como lo haría Caleb. Máximo 200 palabras. Identifica lo más fuerte y lo que necesita más claridad.`,
+      2: `Eres estratega de marca personal (método Caleb Ralston). Analiza el Credibility & Interest Bank:\n\nCredenciales: ${d.credibility}\nHistoria personal: ${d.interest}\nPerspectiva única: ${d.perspective}\n\nDi qué es poderoso, qué historia debería contar más, y cómo conectar credibilidad con su perspectiva. Máximo 200 palabras en español.`,
+      3: `Eres estratega de marca (método Caleb Ralston). Analiza la diferenciación:\n\nNicho: ${d.niche}\nLo que todos dicen: ${d.industry_says}\nLo que él/ella cree: ${d.you_believe}\nNo quiere asociarse con: ${d.not_associated}\n\n¿Qué tan fuerte es su posicionamiento contrario? ¿Es lo suficientemente valiente? ¿Cómo puede ser más específico? Máximo 200 palabras en español.`,
+      4: `Eres estratega de marca (método Caleb Ralston). Evalúa el Brand Statement:\n\nAsociaciones deseadas: ${d.associations}\nAudiencia: ${d.audience}\nResultado: ${d.result}\nMétodo: ${d.method}\n\nRedacta una versión mejorada del Brand Statement y explica por qué es más poderoso. Máximo 200 palabras en español.`,
+      5: `Eres estratega de contenido (método Caleb Ralston). Recomienda la estrategia de plataforma:\n\nPlataforma elegida: ${d.platform}\nFormato preferido: ${d.format}\nTiempo disponible: ${d.time}\nNicho: ${d.niche}\nAudiencia: ${d.audience}\n\nDa recomendación específica sobre si la elección es correcta para su perfil y cómo aplicar el Waterfall Method con su tiempo disponible. Máximo 200 palabras en español.`,
+      6: `Eres estratega de contenido (método Caleb Ralston). Mejora los primeros 3 contenidos:\n\nContenido 1 (historia): ${d.v1}\nContenido 2 (contrario): ${d.v2}\nContenido 3 (valor): ${d.v3}\n\nDa un título específico y un gancho de apertura poderoso para cada uno. Sé concreto. Máximo 250 palabras en español.`,
+    };
+
+    btn.disabled = true;
+    responseBox.className = 'ai-response visible';
+    responseBox.innerHTML = `<div class="ai-response-header"><div class="ai-avatar">✦</div><div class="ai-name">Analizando tu marca</div></div><div class="ai-loading"><div class="dots"><span></span><span></span><span></span></div><span style="margin-left:4px">Pensando...</span></div>`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: prompts[stepNum] }]
+        })
+      });
+
+      const data = await res.json();
+      const text = data.content?.map(b => b.text || '').join('') || 'No se pudo obtener respuesta.';
+
+      responseBox.innerHTML = `
+        <div class="ai-response-header">
+          <div class="ai-avatar">✦</div>
+          <div class="ai-name">Brand Strategist IA · Método Caleb Ralston</div>
+        </div>
+        <div class="ai-response-body">${formatAIText(text)}</div>`;
+    } catch (e) {
+      responseBox.innerHTML = `<div class="ai-response-header"><div class="ai-avatar">✦</div><div class="ai-name">Error</div></div><div class="ai-response-body">No se pudo conectar. Intenta de nuevo.</div>`;
+    }
+
+    btn.disabled = false;
+  }
+
+  function formatAIText(text) {
+    return text
+      .split('\n\n').map(p => p.trim()).filter(Boolean)
+      .map(p => `<p>${p.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}</p>`)
+      .join('');
+  }
+
+  // BUILD SUMMARY
+  function buildSummary() {
+    const d = getAllData();
+
+    // Final statement
+    const fs = document.getElementById('finalStatement');
+    let statement = '';
+    if (d.audience && d.result) {
+      statement = `Ayudo a <strong>${d.audience}</strong> a lograr <strong>${d.result}</strong>`;
+      if (d.method) statement += ` mediante <strong>${d.method}</strong>`;
+      statement += '.';
+    } else {
+      statement = 'Completa los pasos anteriores para ver tu Brand Statement completo.';
+    }
+    fs.innerHTML = statement;
+
+    // Summary grid
+    const items = [
+      { label: 'Resultado Deseado', value: d.outcome || '—' },
+      { label: 'Conocido Por', value: d.known || '—' },
+      { label: 'Diferenciación Clave', value: d.you_believe || '—' },
+      { label: 'No Asociarse Con', value: d.not_associated || '—' },
+      { label: 'Plataforma Principal', value: d.platform || '—' },
+      { label: 'Tiempo Disponible', value: d.time || '—' },
+    ];
+
+    document.getElementById('summaryGrid').innerHTML = items.map(it => `
+      <div class="summary-item">
+        <div class="summary-item-label">${it.label}</div>
+        <div class="summary-item-value">${it.value.substring(0, 120)}${it.value.length > 120 ? '…' : ''}</div>
+      </div>`).join('');
+
+    // Action list
+    const actions = [
+      `Completa el <strong>Brand Journey Framework</strong>: escribe en una sola página tu resultado deseado, qué debes ser conocido, qué debes hacer, qué debes aprender.`,
+      `Realiza una <strong>auditoría de asociaciones</strong>: lista a 10 personas que te conocen y pregúntales con qué 3 palabras te describirían hoy.`,
+      `Usa el <strong>ejercicio de 2 columnas</strong>: lo que tu industria dice vs. lo que tú crees. Eso es tu posicionamiento.`,
+      `Publica tu <strong>primer contenido: tu historia de origen</strong>. ${d.v1 ? 'Ya tienes el concepto definido.' : 'Escribe la historia honesta de por qué estás aquí.'}`,
+      `Configura y optimiza tu perfil en <strong>${d.platform || 'la plataforma elegida'}</strong> con tu Brand Statement.`,
+      `Crea un <strong>sistema de contenido semanal</strong> basado en el Waterfall Method: 1 pieza larga → múltiples formatos cortos.`,
+      `Mide cada 30 días: ¿la gente te asocia cada vez más con lo que definiste en tus <strong>Desired Associations</strong>?`,
+    ];
+
+    document.getElementById('actionList').innerHTML = actions.map((a, i) => `
+      <li><span class="num">${i + 1}</span><span>${a}</span></li>`).join('');
+  }
+
+  async function getFinalAIAdvice() {
+    const d = getAllData();
+    const btn = event.target;
+    const responseBox = document.getElementById('ai-final');
+
+    const prompt = `Eres Caleb Ralston, experto en marca personal (ex-GaryVee, ex-Hormozi, 17 años de experiencia). Has revisado el perfil completo de este usuario:\n\nResultado deseado: ${d.outcome}\nConocido por: ${d.known}\nCredenciales: ${d.credibility}\nNicho: ${d.niche}\nDiferenciación: ${d.you_believe}\nAudiencia: ${d.audience}\nResultado que produce: ${d.result}\nPlataforma: ${d.platform}\nTiempo disponible: ${d.time}\nPrimer contenido: ${d.v1}\n\nDa tu evaluación honesta y el consejo más importante que este perfil necesita escuchar para construir una marca que dure. Sé directo como Caleb, máximo 300 palabras en español.`;
+
+    btn.disabled = true;
+    responseBox.className = 'ai-response visible';
+    responseBox.innerHTML = `<div class="ai-response-header"><div class="ai-avatar">✦</div><div class="ai-name">Caleb Ralston IA · Evaluación Final</div></div><div class="ai-loading"><div class="dots"><span></span><span></span><span></span></div><span style="margin-left:4px">Analizando tu perfil completo...</span></div>`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+      const data = await res.json();
+      const text = data.content?.map(b => b.text || '').join('') || 'No se pudo obtener respuesta.';
+      responseBox.innerHTML = `<div class="ai-response-header"><div class="ai-avatar">✦</div><div class="ai-name">Evaluación Final · Método Caleb Ralston</div></div><div class="ai-response-body">${formatAIText(text)}</div>`;
+    } catch (e) {
+      responseBox.innerHTML = `<div class="ai-response-header"><div class="ai-avatar">✦</div><div class="ai-name">Error</div></div><div class="ai-response-body">No se pudo conectar.</div>`;
+    }
+    btn.disabled = false;
+  }
+
+  function copyStatement() {
+    const text = document.getElementById('finalStatement').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = event.target;
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => btn.innerHTML = '⎘ Copiar declaración', 2000);
+    });
+  }
+
+  function restartApp() {
+    if (confirm('¿Empezar de nuevo? Se perderán tus respuestas.')) {
+      location.reload();
+    }
+  }
+
+  // INIT
+  initDots();
+</script>
+</body>
+</html>
